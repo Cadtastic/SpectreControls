@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/DependencyInjectionDemo/DependencyInjectionDemo.csproj" />
+    <Project Path="examples/FileDownloadDemo/FileDownloadDemo.csproj" />
+    <Project Path="examples/MixedTaskDemo/MixedTaskDemo.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/SpectreControls.Progress/SpectreControls.Progress.csproj" />
+  </Folder>
+</Solution>

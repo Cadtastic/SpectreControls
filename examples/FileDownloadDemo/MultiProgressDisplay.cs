@@ -19,11 +19,9 @@ namespace FileDownloadDemo;
 ///   - The LiveDisplay refresh loop calls Build() from its render thread
 ///   - The Lock ensures these never see partially-updated state
 /// </summary>
-public sealed class MultiProgressDisplay
+public sealed class MultiProgressDisplay(int totalFiles, int maxConcurrent)
 {
     private readonly Lock _lock = new();
-    private readonly int _totalFiles;
-    private readonly int _maxConcurrent;
 
     // Completed tracking
     private int _completedFiles;
@@ -36,12 +34,6 @@ public sealed class MultiProgressDisplay
 
     // Failed files tracking
     private readonly List<(string FileName, string Error)> _failures = [];
-
-    public MultiProgressDisplay(int totalFiles, int maxConcurrent)
-    {
-        _totalFiles = totalFiles;
-        _maxConcurrent = maxConcurrent;
-    }
 
     /// <summary>Mark a slot as active with a new file download.</summary>
     public void SetSlotActive(int slot, string fileName, long totalBytes)
@@ -146,8 +138,8 @@ public sealed class MultiProgressDisplay
     private IRenderable BuildMasterSection()
     {
         var elapsed = DateTime.UtcNow - _startedAt;
-        var pct = _totalFiles > 0 ? _completedFiles * 100.0 / _totalFiles : 0;
-        var isFinished = _completedFiles >= _totalFiles;
+        var pct = totalFiles > 0 ? _completedFiles * 100.0 / totalFiles : 0;
+        var isFinished = _completedFiles >= totalFiles;
 
         var grid = new Grid();
         grid.AddColumn(new GridColumn().NoWrap());
@@ -155,11 +147,11 @@ public sealed class MultiProgressDisplay
         grid.AddColumn(new GridColumn().NoWrap());
 
         grid.AddRow(
-            new Markup($"[bold]Overall[/]  [dim]({_completedFiles}/{_totalFiles})[/]"),
+            new Markup($"[bold]Overall[/]  [dim]({_completedFiles}/{totalFiles})[/]"),
             new ProgressBarWidget
             {
                 Value = _completedFiles,
-                MaxValue = _totalFiles,
+                MaxValue = totalFiles,
                 CompletedStyle = new Style(Color.Green),
                 FinishedStyle = new Style(Color.Green, decoration: Decoration.Bold),
                 RemainingStyle = new Style(Color.Grey37),
@@ -171,7 +163,7 @@ public sealed class MultiProgressDisplay
 
         // Stats row
         var statsText = $"[dim]Elapsed: {elapsed:hh\\:mm\\:ss}  |  " +
-                        $"Active: {_activeSlots.Count}/{_maxConcurrent}  |  " +
+                        $"Active: {_activeSlots.Count}/{maxConcurrent}  |  " +
                         $"Downloaded: {FormatBytes(_totalBytesDownloaded)}[/]";
 
         if (_failures.Count > 0)

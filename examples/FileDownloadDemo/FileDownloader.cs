@@ -12,22 +12,11 @@ namespace FileDownloadDemo;
 ///   - LiveDisplay.UpdateTarget() is called from download threads (thread-safe per Spectre docs)
 ///   - A dedicated refresh task ensures smooth animation even during idle periods
 /// </summary>
-public sealed class FileDownloader
+public sealed class FileDownloader(
+    IAnsiConsole console,
+    int maxConcurrent = 5,
+    TimeSpan? refreshRate = null)
 {
-    private readonly IAnsiConsole _console;
-    private readonly int _maxConcurrent;
-    private readonly TimeSpan _refreshRate;
-
-    public FileDownloader(
-        IAnsiConsole console,
-        int maxConcurrent = 5,
-        TimeSpan? refreshRate = null)
-    {
-        _console = console;
-        _maxConcurrent = maxConcurrent;
-        _refreshRate = refreshRate ?? TimeSpan.FromMilliseconds(80);
-    }
-
     /// <summary>
     /// Download all files concurrently with a live multi-progress display.
     /// </summary>
@@ -42,12 +31,12 @@ public sealed class FileDownloader
         Func<string, long, Action<long>, CancellationToken, Task> downloadAction,
         CancellationToken cancellationToken = default)
     {
-        var display = new MultiProgressDisplay(files.Count, _maxConcurrent);
+        var display = new MultiProgressDisplay(files.Count, maxConcurrent);
         var result = new DownloadResult();
 
         // AutoClear(true) wipes the live area when done — no leftover blank lines.
         // We re-render a clean summary below after the live display ends.
-        await _console.Live(display.Build())
+        await console.Live(display.Build())
             .AutoClear(true)
             .Overflow(VerticalOverflow.Ellipsis)
             .Cropping(VerticalOverflowCropping.Bottom)
@@ -75,7 +64,7 @@ public sealed class FileDownloader
             });
 
         // Render the final progress panel as static output (no extra whitespace)
-        _console.Write(display.BuildSummary());
+        console.Write(display.BuildSummary());
 
         return result;
     }
@@ -89,10 +78,10 @@ public sealed class FileDownloader
         CancellationToken cancellationToken)
     {
         // Semaphore controls how many downloads run at once
-        using var semaphore = new SemaphoreSlim(_maxConcurrent, _maxConcurrent);
+        using var semaphore = new SemaphoreSlim(maxConcurrent, maxConcurrent);
 
         // Slot assignment — tracks which visual slot each concurrent download uses
-        var slotPool = new SlotPool(_maxConcurrent);
+        var slotPool = new SlotPool(maxConcurrent);
 
         var tasks = new List<Task>();
 
@@ -166,7 +155,7 @@ public sealed class FileDownloader
             while (!cancellationToken.IsCancellationRequested)
             {
                 ctx.UpdateTarget(display.Build());
-                await Task.Delay(_refreshRate, cancellationToken);
+                await Task.Delay(refreshRate ?? TimeSpan.FromMilliseconds(80), cancellationToken);
             }
         }
         catch (OperationCanceledException)
@@ -174,57 +163,4 @@ public sealed class FileDownloader
             // Expected on shutdown
         }
     }
-}
-
-/// <summary>
-/// Manages a fixed pool of slot indices for concurrent downloads.
-/// Thread-safe: multiple download threads acquire/release slots concurrently.
-/// </summary>
-internal sealed class SlotPool
-{
-    private readonly Lock _lock = new();
-    private readonly Queue<int> _available = new();
-
-    public SlotPool(int size)
-    {
-        for (var i = 0; i < size; i++)
-        {
-            _available.Enqueue(i);
-        }
-    }
-
-    public int Acquire()
-    {
-        lock (_lock) { return _available.Dequeue(); }
-    }
-
-    public void Release(int slot)
-    {
-        lock (_lock) { _available.Enqueue(slot); }
-    }
-}
-
-/// <summary>
-/// Thread-safe accumulator for download results.
-/// </summary>
-public sealed class DownloadResult
-{
-    private readonly Lock _lock = new();
-    private readonly List<string> _succeeded = [];
-    private readonly List<(string File, string Error)> _failed = [];
-
-    public void RecordSuccess(string fileName)
-    {
-        lock (_lock) { _succeeded.Add(fileName); }
-    }
-
-    public void RecordFailure(string fileName, string error)
-    {
-        lock (_lock) { _failed.Add((fileName, error)); }
-    }
-
-    public int SuccessCount { get { lock (_lock) { return _succeeded.Count; } } }
-    public int FailureCount { get { lock (_lock) { return _failed.Count; } } }
-    public IReadOnlyList<string> Succeeded { get { lock (_lock) { return [.. _succeeded]; } } }
-    public IReadOnlyList<(string File, string Error)> Failed { get { lock (_lock) { return [.. _failed]; } } }
 }

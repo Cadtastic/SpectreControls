@@ -90,8 +90,8 @@ public sealed class ProgressBarWidget : Renderable
         var mainFilledWidth = hasLead ? filledWidth - 1 : filledWidth;
 
         // Select style
-        var completedStyle = isFinished && FinishedStyle != null
-            ? FinishedStyle
+        var completedStyle = isFinished && FinishedStyle is { } finishedStyle
+            ? finishedStyle
             : CompletedStyle;
 
         // Render filled portion

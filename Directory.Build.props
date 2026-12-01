@@ -1,0 +1,14 @@
+<Project>
+  <!-- BEGIN csharp-conventions (managed by apply_csharp_conventions.py) -->
+  <PropertyGroup>
+    <!-- Report IDE code-style rules (IDE0290) during build, not only in the editor. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <!-- END csharp-conventions -->
+</Project>

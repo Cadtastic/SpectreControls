@@ -49,7 +49,7 @@ public sealed class ProgressBarWidget : Renderable
         var emptyWidth = effectiveWidth - filledWidth;
         var hasLead = LeadChar.HasValue && filledWidth > 0 && filledWidth < effectiveWidth;
         var mainFilledWidth = hasLead ? filledWidth - 1 : filledWidth;
-        var completedStyle = isFinished && FinishedStyle != null ? FinishedStyle : CompletedStyle;
+        var completedStyle = isFinished && FinishedStyle is { } finishedStyle ? finishedStyle : CompletedStyle;
 
         if (mainFilledWidth > 0)
             yield return new Segment(new string(completedChar, mainFilledWidth), completedStyle);

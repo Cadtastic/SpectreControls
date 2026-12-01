@@ -9,30 +9,21 @@ namespace SpectreControls.Progress.TaskRunner;
 /// Each task gets its own ProgressReporter instance bound to a specific slot.
 /// All methods delegate to the display's thread-safe slot update methods.
 /// </summary>
-internal sealed class ProgressReporter : IProgressReporter
+internal sealed class ProgressReporter(MultiProgressDisplay display, int slot) : IProgressReporter
 {
-    private readonly MultiProgressDisplay _display;
-    private readonly int _slot;
-
-    public ProgressReporter(MultiProgressDisplay display, int slot)
-    {
-        _display = display;
-        _slot = slot;
-    }
-
     /// <inheritdoc />
     public void Report(double value)
-        => _display.UpdateSlotProgress(_slot, value);
+        => display.UpdateSlotProgress(slot, value);
 
     /// <inheritdoc />
     public void Increment(double delta)
-        => _display.IncrementSlotProgress(_slot, delta);
+        => display.IncrementSlotProgress(slot, delta);
 
     /// <inheritdoc />
     public void SetStatus(string status)
-        => _display.UpdateSlotStatus(_slot, status);
+        => display.UpdateSlotStatus(slot, status);
 
     /// <inheritdoc />
     public void SetTotal(double totalUnits)
-        => _display.SetSlotTotal(_slot, totalUnits);
+        => display.SetSlotTotal(slot, totalUnits);
 }

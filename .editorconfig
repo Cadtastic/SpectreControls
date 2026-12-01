@@ -1,0 +1,24 @@
+root = true
+
+# BEGIN csharp-conventions (managed by apply_csharp_conventions.py; edit the template, not this block)
+[*.cs]
+# Primary constructors (IDE0290). Fires only on C# 12+ projects.
+csharp_style_prefer_primary_constructors = true:warning
+dotnet_diagnostic.IDE0290.severity = warning
+
+# StyleCop: every rule off except one type per file (SA1402)
+# and file name matches type name (SA1649).
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.DocumentationRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.MaintainabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.NamingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.OrderingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
+# SA0001 ignores the category setting, so it is switched off by id.
+dotnet_diagnostic.SA0001.severity = none
+dotnet_diagnostic.SA1402.severity = warning
+dotnet_diagnostic.SA1649.severity = warning
+stylecop.maintainability.topLevelTypes = class, interface, struct, enum, delegate
+# END csharp-conventions

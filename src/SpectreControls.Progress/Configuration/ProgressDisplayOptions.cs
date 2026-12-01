@@ -169,37 +169,3 @@ public sealed class ProgressDisplayOptions
         return options;
     }
 }
-
-/// <summary>Styling for the overall/master progress bar.</summary>
-public sealed class MasterBarStyle
-{
-    public string CompletedColor { get; set; } = "Green";
-    public string FinishedColor { get; set; } = "Green";
-    public string FinishedDecoration { get; set; } = "Bold";
-    public string RemainingColor { get; set; } = "Grey37";
-    public string BorderColor { get; set; } = "Blue";
-    public string FinishedBorderColor { get; set; } = "Green";
-}
-
-/// <summary>Styling for individual task slot progress bars.</summary>
-public sealed class SlotBarStyle
-{
-    /// <summary>Colors used at different progress thresholds, paired with GradientThresholds.</summary>
-    public string[] ProgressGradient { get; set; } = ["SteelBlue", "DodgerBlue1", "Cyan1", "Green"];
-
-    /// <summary>Percentage thresholds where gradient colors change. Must match ProgressGradient length.</summary>
-    public int[] GradientThresholds { get; set; } = [0, 25, 50, 90];
-
-    public string RemainingColor { get; set; } = "Grey23";
-    public string NameColor { get; set; } = "Cyan";
-    public int NameMaxWidth { get; set; } = 33;
-}
-
-/// <summary>Styling for indeterminate (unknown duration) progress bars.</summary>
-public sealed class IndeterminateStyle
-{
-    public string ActiveColor { get; set; } = "DodgerBlue1";
-    public string BackgroundColor { get; set; } = "Grey23";
-    public int HighlightWidth { get; set; } = 4;
-    public double Speed { get; set; } = 1.0;
-}
